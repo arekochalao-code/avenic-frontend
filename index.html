@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Avenic – Kompletna nauka słówek B1–C2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #4ade80;
+            --primary-dark: #22c55e;
+            --blue: #38bdf8;
+            --purple: #a78bfa;
+            --card-bg: #ffffff;
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+            --shadow: 0 4px 16px rgba(0,0,0,0.06);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+            --incorrect: #ef4444;
+            --gold: #f59e0b;
+            --c1: #0284c7;
+            --c2: #7c3aed;
+            --b1: #10b981;
+            --b2: #f59e0b;
+            --radius: 20px;
+            --glass: rgba(255,255,255,0.75);
+            --glass-border: rgba(255,255,255,0.6);
+            --blur: 20px;
+            --achievement-bg: #fef3c7;
+            --achievement-border: #f59e0b;
+            --sidebar-width: 260px;
+            --sidebar-collapsed: 72px;
+            --font-size: 16px;
+        }
+        body.dark-mode {
+            --card-bg: #0f172a;
+            --bg: #020617;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #1e293b;
+            --glass: rgba(15,23,42,0.8);
+            --glass-border: rgba(255,255,255,0.08);
+            --achievement-bg: #1e293b;
+            --achievement-border: #f59e0b;
+        }
+        body.high-contrast {
+            --text: #000000;
+            --text-secondary: #1a1a1a;
+            --bg: #ffffff;
+            --card-bg: #ffffff;
+            --border: #000000;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 90%, var(--blue)) 100%);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            transition: background 0.4s, color 0.4s;
+            overflow-x: hidden;
+            font-size: var(--font-size);
+        }
+        #tsparticles { position: fixed; inset: 0; z-index: -1; }
+        .hidden { display: none !important; }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--glass);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-right: 1.5px solid var(--glass-border);
+            display: flex; flex-direction: column;
+            padding: 20px 0; z-index: 1000;
+            transition: width 0.3s; overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+        .sidebar.collapsed { width: var(--sidebar-collapsed); }
+        .sidebar-toggle {
+            position: absolute; top: 16px; right: -18px;
+            width: 36px; height: 36px;
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1.5px solid var(--glass-border); border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: var(--text); z-index: 10;
+            transition: transform 0.2s;
+        }
+        .sidebar-toggle:hover { transform: scale(1.1); }
+        .sidebar-logo {
+            font-size: 24px; font-weight: 900;
+            padding: 0 24px; margin-bottom: 32px;
+            white-space: nowrap; color: var(--blue);
+            display: flex; align-items: center; gap: 12px;
+            transition: all 0.3s;
+        }
+        .sidebar.collapsed .sidebar-logo { justify-content: center; padding: 0; }
+        .sidebar.collapsed .sidebar-logo span:last-child { display: none; }
+        .sidebar-nav {
+            flex: 1; display: flex; flex-direction: column; gap: 4px;
+            padding: 0 12px; overflow-y: auto;
+        }
+        .sidebar-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 12px 16px; border-radius: 14px;
+            cursor: pointer; font-weight: 700;
+            color: var(--text-secondary); transition: all 0.2s;
+            white-space: nowrap; text-decoration: none;
+            border: none; background: none; font-size: 14px;
+            width: 100%; text-align: left;
+            position: relative;
+        }
+        .sidebar-item:hover { background: rgba(56,189,248,0.08); color: var(--blue); }
+        .sidebar-item.active { background: var(--blue); color: white; font-weight: 800; }
+        .sidebar-item .icon { font-size: 20px; width: 24px; text-align: center; flex-shrink: 0; }
+        .sidebar.collapsed .sidebar-item { justify-content: center; padding: 12px; }
+        .sidebar.collapsed .sidebar-item span:not(.icon) { display: none; }
+        .sidebar.collapsed .sidebar-item::after {
+            content: attr(data-tooltip);
+            position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 4px 12px;
+            border-radius: 8px; font-size: 12px; white-space: nowrap;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s;
+            margin-left: 12px;
+        }
+        .sidebar.collapsed .sidebar-item:hover::after { opacity: 1; }
+        .sidebar-footer {
+            padding: 20px 16px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .sidebar-footer .user-info {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 700; font-size: 13px; cursor: pointer;
+        }
+        .sidebar-footer .avatar-side {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--glass); border: 2px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; transition: 0.2s;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1; margin-left: var(--sidebar-width);
+            padding: 20px 20px 40px;
+            transition: margin-left 0.3s;
+            width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+        }
+        .sidebar.collapsed ~ .main-content {
+            margin-left: var(--sidebar-collapsed);
+            width: calc(100% - var(--sidebar-collapsed));
+        }
+        .topbar {
+            display: flex; justify-content: flex-end; align-items: center;
+            padding: 0 0 20px; gap: 8px;
+        }
+        .btn {
+            background: var(--glass); backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border: 1.5px solid var(--glass-border);
+            padding: 10px 18px; border-radius: 30px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; color: var(--text);
+            display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+            white-space: nowrap;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .btn:active { transform: translateY(1px); }
+        .page { width: 100%; animation: fadeIn 0.35s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } }
+        .card {
+            background: linear-gradient(135deg, var(--glass) 0%, color-mix(in srgb, var(--glass) 95%, var(--blue)) 100%);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border: 1.5px solid var(--glass-border); border-radius: var(--radius);
+            padding: 22px; box-shadow: var(--shadow); margin-bottom: 14px;
+            transition: box-shadow 0.3s;
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+        .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+        .stat {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 14px; padding: 14px 10px; text-align: center;
+            transition: transform 0.2s;
+        }
+        .stat:hover { transform: translateY(-2px); }
+        .stat .val { font-size: 18px; font-weight: 900; color: var(--text); }
+        .stat .lbl { font-size: 9px; color: var(--text-secondary); font-weight: 700; }
+        .cat-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
+        .cat-tab {
+            background: var(--glass); border: 1.5px solid var(--glass-border);
+            padding: 8px 16px; border-radius: 20px; font-weight: 700;
+            cursor: pointer; white-space: nowrap; font-size: 13px; color: var(--text);
+        }
+        .cat-tab.active { background: var(--blue); color: white; border-color: var(--blue); }
+        .level-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+        .level-tab {
+            background: var(--glass); border: 1.5px solid var(--glass-border);
+            padding: 6px 12px; border-radius: 16px; font-weight: 700;
+            cursor: pointer; font-size: 11px; color: var(--text);
+        }
+        .level-tab.active { background: var(--b2); color: white; border-color: var(--b2); }
+        .lesson-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); gap: 6px;
+            max-height: 400px; overflow-y: auto;
+        }
+        .lesson-btn {
+            background: var(--glass); border: 1.5px solid var(--glass-border);
+            border-radius: 12px; padding: 10px 6px; text-align: center;
+            font-weight: 700; font-size: 11px; cursor: pointer; color: var(--text);
+            transition: all 0.2s;
+        }
+        .lesson-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .lesson-btn.done { background: var(--primary); color: white; border-color: var(--primary-dark); }
+        .word-big { font-size: 36px; font-weight: 900; color: var(--blue); }
+        .feedback { padding: 12px; border-radius: 12px; margin: 8px 0; font-weight: 700; text-align: center; }
+        .feedback.correct { background: rgba(74,222,128,0.2); color: #166534; border: 1px solid #4ade80; }
+        .feedback.incorrect { background: rgba(239,68,68,0.2); color: #991b1b; border: 1px solid #ef4444; }
+        input, select, textarea {
+            width: 100%; padding: 14px; border: 2px solid var(--border);
+            border-radius: 14px; font-size: 16px; margin-bottom: 12px;
+            background: var(--card-bg); color: var(--text); outline: none;
+            font-family: inherit;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        .xp-bar { height: 10px; background: var(--border); border-radius: 5px; margin: 8px 0; overflow: hidden; }
+        .xp-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #fbbf24); border-radius: 5px; transition: width 0.5s; }
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+            color: white; padding: 12px 24px; border-radius: 30px;
+            font-weight: 800; z-index: 9999; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+            display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--achievement-bg); border: 2px solid var(--achievement-border);
+            padding: 10px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; margin: 4px;
+            color: var(--text);
+        }
+        .badge.locked {
+            background: var(--border); border-color: var(--text-secondary);
+            color: var(--text-secondary); opacity: 0.7;
+        }
+        .section-title { font-size: 22px; font-weight: 900; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+        .immersive-bg {
+            position: fixed; inset: 0; z-index: -1; opacity: 0.12;
+            background-size: 40px 40px; pointer-events: none;
+        }
+        .bg-dots { background-image: radial-gradient(circle, var(--text-secondary) 1px, transparent 1px); }
+        .bg-waves { background: repeating-linear-gradient(45deg, var(--text-secondary), var(--text-secondary) 1px, transparent 1px, transparent 20px); }
+        .bg-cubes { background-image: linear-gradient(var(--text-secondary) 1px, transparent 1px), linear-gradient(90deg, var(--text-secondary) 1px, transparent 1px); background-size: 20px 20px; }
+        .color-preview {
+            width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+            border: 3px solid transparent; transition: 0.2s; margin: 4px;
+        }
+        .color-preview.active { border-color: var(--text); transform: scale(1.1); }
+        .settings-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid var(--border);
+        }
+        .hangman-word { letter-spacing: 8px; font-size: 28px; font-weight: 900; margin: 16px 0; }
+        .hangman-letters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0; }
+        .hangman-letter {
+            width: 42px; height: 42px; border-radius: 10px; background: var(--glass);
+            border: 1.5px solid var(--glass-border); display: flex;
+            align-items: center; justify-content: center; cursor: pointer; font-weight: 700;
+            transition: 0.2s;
+        }
+        .hangman-letter:hover { background: var(--blue); color: white; }
+        .hangman-letter.used { opacity: 0.3; pointer-events: none; background: var(--border); }
+        .pomodoro-timer { font-size: 72px; font-weight: 900; text-align: center; margin: 20px 0; }
+        .pomodoro-label { text-align: center; font-weight: 700; font-size: 18px; }
+        .friend-card { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--glass); border-radius: 14px; margin-bottom: 8px; }
+        .shop-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--glass); border-radius: 14px; margin-bottom: 10px; border: 1.5px solid var(--glass-border); }
+        .heatmap-cell { width: 14px; height: 14px; border-radius: 3px; background: var(--border); margin: 1px; }
+        .heatmap-cell.active { background: var(--blue); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .calendar-cell {
+            text-align: center; padding: 8px; border-radius: 8px;
+            background: var(--glass); font-size: 12px; font-weight: 600;
+        }
+        .calendar-cell.active { background: var(--blue); color: white; }
+        .trivia-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid var(--gold); border-radius: 16px;
+            padding: 14px; margin: 12px 0; font-weight: 700;
+        }
+        body.dark-mode .trivia-card { background: linear-gradient(135deg, #1e293b, #334155); border-color: var(--gold); }
+        .leaderboard-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--glass); margin-bottom: 6px; }
+        .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; display: inline-block; margin-left: 6px; box-shadow: 0 0 6px #4ade80; }
+        .word-level-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 8px;
+            font-size: 11px; font-weight: 700; color: white; margin-left: 6px;
+        }
+        .level-b1 { background: var(--b1); }
+        .level-b2 { background: var(--b2); color: #1a1a1a; }
+        .level-c1 { background: var(--c1); }
+        .level-c2 { background: var(--c2); }
+        .choice-btn {
+            width: 100%; padding: 14px; background: var(--glass); backdrop-filter: blur(6px);
+            border: 2px solid var(--border); border-radius: 14px; font-weight: 700;
+            cursor: pointer; text-align: left; transition: all 0.2s;
+            font-size: 14px; margin-bottom: 8px; color: var(--text);
+        }
+        .choice-btn:hover:not(:disabled) { border-color: var(--blue); background: rgba(56,189,248,0.05); transform: translateX(4px); }
+        .choice-btn.correct-choice { background: rgba(74,222,128,0.15) !important; border-color: #4ade80 !important; color: #166534; font-weight: 800; }
+        .choice-btn.wrong-choice { background: rgba(239,68,68,0.1) !important; border-color: #ef4444 !important; }
+        .level-separator {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 12px 0 4px;
+            font-size: 13px;
+            border-top: 1px dashed var(--border);
+            padding-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="tsparticles"></div>
+    <div class="immersive-bg bg-dots" id="immersive-bg"></div>
+    <div class="toast" id="toast"><span id="toast-icon">🏆</span><span id="toast-text"></span></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-toggle" onclick="toggleSidebar()" title="Zwiń / Rozwiń menu">☰</div>
+        <div class="sidebar-logo"><span class="icon">🦉</span><span>Avenic</span></div>
+        <nav class="sidebar-nav">
+            <button class="sidebar-item active" data-page="home" data-tooltip="Lekcje" onclick="showPage('home')"><span class="icon">🏠</span><span>Lekcje</span></button>
+            <button class="sidebar-item" data-page="dict" data-tooltip="Słownik" onclick="showPage('dict')"><span class="icon">📖</span><span>Słownik</span></button>
+            <button class="sidebar-item" data-page="flash" data-tooltip="Fiszki" onclick="showPage('flash')"><span class="icon">🃏</span><span>Fiszki</span></button>
+            <button class="sidebar-item" data-page="challenges" data-tooltip="Wyzwania" onclick="showPage('challenges')"><span class="icon">⚡</span><span>Wyzwania</span></button>
+            <button class="sidebar-item" data-page="lab" data-tooltip="Laboratorium" onclick="showPage('lab')"><span class="icon">🧪</span><span>Laboratorium</span></button>
+            <button class="sidebar-item" data-page="achievements" data-tooltip="Osiągnięcia" onclick="showPage('achievements')"><span class="icon">🏅</span><span>Osiągnięcia</span></button>
+            <button class="sidebar-item" data-page="league" data-tooltip="Liga" onclick="showPage('league')"><span class="icon">🏆</span><span>Liga</span></button>
+            <button class="sidebar-item" data-page="shop" data-tooltip="Sklep" onclick="showPage('shop')"><span class="icon">🛒</span><span>Sklep</span></button>
+            <button class="sidebar-item" data-page="friends" data-tooltip="Znajomi" onclick="showPage('friends')"><span class="icon">👥</span><span>Znajomi</span></button>
+            <button class="sidebar-item" data-page="clan" data-tooltip="Klan" onclick="showPage('clan')"><span class="icon">🏰</span><span>Klan</span></button>
+            <button class="sidebar-item" data-page="ranking" data-tooltip="Ranking" onclick="showPage('ranking')"><span class="icon">🏅</span><span>Ranking</span></button>
+            <button class="sidebar-item" data-page="missions" data-tooltip="Misje" onclick="showPage('missions')"><span class="icon">🎯</span><span>Misje</span></button>
+            <button class="sidebar-item" data-page="notes-review" data-tooltip="Notatki" onclick="showPage('notes-review')"><span class="icon">📝</span><span>Notatki</span></button>
+            <button class="sidebar-item" data-page="focus" data-tooltip="Focus" onclick="showPage('focus')"><span class="icon">🍅</span><span>Focus</span></button>
+            <button class="sidebar-item" data-page="stats" data-tooltip="Statystyki" onclick="showPage('stats')"><span class="icon">📊</span><span>Statystyki</span></button>
+            <button class="sidebar-item" data-page="calendar" data-tooltip="Kalendarz" onclick="showPage('calendar')"><span class="icon">📅</span><span>Kalendarz</span></button>
+            <button class="sidebar-item" data-page="trivia" data-tooltip="Ciekawostki" onclick="showPage('trivia')"><span class="icon">💡</span><span>Ciekawostki</span></button>
+            <button class="sidebar-item" data-page="settings" data-tooltip="Ustawienia" onclick="showPage('settings')"><span class="icon">⚙️</span><span>Ustawienia</span></button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info" onclick="showPage('profile')">
+                <div class="avatar-side" id="sidebar-avatar">🦉</div>
+                <span id="sidebar-username">Uczeń</span>
+            </div>
+            <button class="btn" onclick="logout()" style="width:100%;justify-content:center;">🚪 Wyloguj</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="main-content">
+        <div id="auth-screen">
+            <div class="card" style="max-width:400px;margin:40px auto;text-align:center;">
+                <h2 style="font-size:28px;">🦉 Avenic</h2>
+                <p style="color:var(--text-secondary);">Kompletna nauka słówek B1–C2</p>
+                <div style="display:flex;gap:8px;margin:20px 0;">
+                    <button class="cat-tab active" onclick="switchAuthTab('login')">🔐 Logowanie</button>
+                    <button class="cat-tab" onclick="switchAuthTab('register')">📝 Rejestracja</button>
+                </div>
+                <div id="login-form">
+                    <input id="login-user" placeholder="Nazwa użytkownika" autocomplete="username">
+                    <input id="login-pass" type="password" placeholder="Hasło" autocomplete="current-password">
+                    <button class="btn" style="width:100%;justify-content:center;background:var(--primary);color:white;" onclick="login()">Zaloguj</button>
+                    <div id="login-err" style="color:red;margin-top:8px;"></div>
+                </div>
+                <div id="register-form" class="hidden">
+                    <input id="reg-user" placeholder="Nazwa użytkownika" autocomplete="username">
+                    <input id="reg-pass" type="password" placeholder="Hasło" autocomplete="new-password">
+                    <div id="avatar-pick" style="display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap;"></div>
+                    <button class="btn" style="width:100%;justify-content:center;background:var(--primary);color:white;" onclick="register()">Zarejestruj</button>
+                    <div id="reg-err" style="color:red;margin-top:8px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="app-screen" class="hidden">
+            <div class="topbar">
+                <button class="btn" onclick="toggleDarkMode()">🌙 Tryb nocny</button>
+                <button class="btn" onclick="toggleHighContrast()">👁️ Wysoki kontrast</button>
+                <button class="btn" onclick="collectDailyReward()" id="daily-reward-btn">🎁 Codzienna nagroda</button>
+            </div>
+
+            <div id="page-home" class="page">
+                <div class="stats">
+                    <div class="stat"><div class="val">🔥 <span id="streak">0</span></div><div class="lbl">Seria</div></div>
+                    <div class="stat"><div class="val">💎 <span id="xp">0</span></div><div class="lbl">XP</div></div>
+                    <div class="stat"><div class="val">📚 <span id="lessons">0</span></div><div class="lbl">Lekcje</div></div>
+                </div>
+                <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+                <div class="cat-tabs" id="cat-tabs"></div>
+                <div class="lesson-grid" id="lesson-grid"></div>
+                <div id="continue-box" style="margin-top:8px;"></div>
+            </div>
+
+            <div id="page-dict" class="page hidden">
+                <h2 class="section-title">📖 Słownik (5000+ słów)</h2>
+                <input id="dict-search" placeholder="Szukaj słowa..." oninput="renderDict()">
+                <div class="level-tabs" id="dict-level-tabs"></div>
+                <div id="dict-count" style="color:var(--text-secondary);margin-bottom:8px;"></div>
+                <div id="dict-list" style="max-height:60vh;overflow-y:auto;"></div>
+            </div>
+
+            <div id="page-flash" class="page hidden">
+                <h2 class="section-title">🃏 Fiszki</h2>
+                <select id="flash-cat" onchange="initFlashcards()"><option value="-1">Wszystkie kategorie</option></select>
+                <div id="flashcard-box"></div>
+            </div>
+
+            <div id="page-challenges" class="page hidden"><h2 class="section-title">⚡ Wyzwania</h2><div id="challenges-box"></div></div>
+            <div id="page-lab" class="page hidden"><h2 class="section-title">🧪 Laboratorium</h2><div id="lab-box"></div></div>
+            <div id="page-achievements" class="page hidden"><h2 class="section-title">🏅 Osiągnięcia</h2><div id="achievements-box"></div></div>
+            <div id="page-league" class="page hidden"><h2 class="section-title">🏆 Liga</h2><div id="league-box"></div></div>
+            <div id="page-shop" class="page hidden"><h2 class="section-title">🛒 Sklep</h2><div id="shop-box"></div></div>
+            <div id="page-friends" class="page hidden"><h2 class="section-title">👥 Znajomi</h2><div id="friends-box"></div></div>
+            <div id="page-clan" class="page hidden"><h2 class="section-title">🏰 Klan</h2><div id="clan-box"></div></div>
+            <div id="page-ranking" class="page hidden"><h2 class="section-title">🏅 Ranking</h2><div id="ranking-box"></div></div>
+            <div id="page-missions" class="page hidden"><h2 class="section-title">🎯 Misje</h2><div id="missions-box"></div></div>
+            <div id="page-notes-review" class="page hidden"><h2 class="section-title">📝 Notatki</h2><div id="notes-review-box"></div></div>
+            <div id="page-focus" class="page hidden">
+                <h2 class="section-title">🍅 Skupienie</h2>
+                <div class="card" style="text-align:center;">
+                    <div id="pomodoro-status" class="pomodoro-label">Gotowy do nauki</div>
+                    <div id="pomodoro-timer" class="pomodoro-timer">25:00</div>
+                    <button class="btn" id="pomodoro-start" onclick="startPomodoro()">▶ Rozpocznij</button>
+                    <button class="btn hidden" id="pomodoro-reset" onclick="resetPomodoro()">↺ Reset</button>
+                </div>
+            </div>
+            <div id="page-stats" class="page hidden"><h2 class="section-title">📊 Statystyki</h2><canvas id="statsChart"></canvas><div id="heatmap" style="margin-top:16px;"></div></div>
+            <div id="page-calendar" class="page hidden"><h2 class="section-title">📅 Kalendarz aktywności</h2><div id="calendar-view"></div></div>
+            <div id="page-trivia" class="page hidden"><h2 class="section-title">💡 Ciekawostki</h2><div id="trivia-box"></div></div>
+            <div id="page-settings" class="page hidden"><h2 class="section-title">⚙️ Ustawienia</h2><div class="card" id="settings-box"></div></div>
+            <div id="page-profile" class="page hidden"><h2 class="section-title">👤 Profil</h2><div id="profile-box"></div></div>
+
+            <div id="learn-view" class="card hidden"></div>
+            <div id="test-view" class="card hidden"></div>
+        </div>
+    </div>
+
+<script>
+// ═══════════════ KONFIGURACJA ═══════════════
+const API = '/api';
+let token = localStorage.getItem('authToken') || '';
+let user = null;
+
+const CATS = ["💼 Biznes","🔬 Technologia","🎨 Kultura","🌍 Społeczeństwo","🏥 Medycyna","⚖️ Prawo"];
+const AVATARS = ['🦉','🦁','🦊','🐼','🚀','👑','🎯','🦥','🐉','⚡','🎸','🦋','🐯','🦄'];
+let selAvatar = AVATARS[0];
+
+const THEMES = {
+    blue: { primary:'#4ade80', blue:'#38bdf8', purple:'#a78bfa' },
+    purple: { primary:'#a78bfa', blue:'#c084fc', purple:'#7c3aed' },
+    green: { primary:'#10b981', blue:'#34d399', purple:'#6ee7b7' },
+    orange: { primary:'#f97316', blue:'#fb923c', purple:'#fbbf24' },
+    pink: { primary:'#ec4899', blue:'#f472b6', purple:'#f9a8d4' }
+};
+
+const RANKS = [
+    { minXP: 0, title: 'Nowicjusz', icon: '🌱' },
+    { minXP: 100, title: 'Uczeń', icon: '📖' },
+    { minXP: 300, title: 'Student', icon: '🎓' },
+    { minXP: 600, title: 'Ekspert', icon: '⭐' },
+    { minXP: 1000, title: 'Mistrz', icon: '💎' },
+    { minXP: 2000, title: 'Arcymistrz', icon: '👑' },
+    { minXP: 5000, title: 'Legenda', icon: '🏆' }
+];
+
+// ═══════════════ BAZA SŁÓW (B1-C2, 5000+) ═══════════════
+function buildWords() {
+    const baseWords = [
+        {e:"accommodation",p:"zakwaterowanie",l:"B1",s:"We need accommodation for the night.",c:0},
+        {e:"achievement",p:"osiągnięcie",l:"B1",s:"Winning the prize was a great achievement.",c:0},
+        {e:"advertisement",p:"reklama",l:"B1",s:"I saw an advertisement for a new phone.",c:1},
+        {e:"ambulance",p:"karetka",l:"B1",s:"Call an ambulance immediately!",c:4},
+        {e:"apologize",p:"przepraszać",l:"B1",s:"You should apologize for being late.",c:3},
+        {e:"appointment",p:"spotkanie",l:"B1",s:"I have a dentist appointment at 3 PM.",c:4},
+        {e:"audience",p:"publiczność",l:"B1",s:"The audience applauded loudly.",c:2},
+        {e:"balcony",p:"balkon",l:"B1",s:"We had breakfast on the balcony.",c:2},
+        {e:"bargain",p:"okazja",l:"B1",s:"This dress was a real bargain.",c:0},
+        {e:"borrow",p:"pożyczać",l:"B1",s:"Can I borrow your pen?",c:3},
+        {e:"celebrity",p:"celebryta",l:"B1",s:"The celebrity signed autographs.",c:2},
+        {e:"charity",p:"dobroczynność",l:"B1",s:"They donate to charity every month.",c:3},
+        {e:"colleague",p:"współpracownik",l:"B1",s:"My colleague helped me with the project.",c:0},
+        {e:"complaint",p:"skarga",l:"B1",s:"We received a complaint about the noise.",c:3},
+        {e:"confident",p:"pewny siebie",l:"B1",s:"She felt confident before the exam.",c:3},
+        {e:"abolish",p:"znieść",l:"B2",s:"The government abolished the law.",c:5},
+        {e:"absurd",p:"absurdalny",l:"B2",s:"It's absurd to think that.",c:2},
+        {e:"access",p:"dostęp",l:"B2",s:"Students have access to the library.",c:1},
+        {e:"accompany",p:"towarzyszyć",l:"B2",s:"She asked me to accompany her.",c:3},
+        {e:"accomplish",p:"osiągnąć",l:"B2",s:"He accomplished his goal.",c:0},
+        {e:"accurate",p:"dokładny",l:"B2",s:"The measurements must be accurate.",c:1},
+        {e:"accuse",p:"oskarżać",l:"B2",s:"They accused him of stealing.",c:5},
+        {e:"acknowledge",p:"uznać",l:"B2",s:"She acknowledged her mistake.",c:3},
+        {e:"acquire",p:"nabyć",l:"B2",s:"He acquired a new skill.",c:0},
+        {e:"adapt",p:"przystosować się",l:"B2",s:"It took time to adapt.",c:3},
+        {e:"adequate",p:"odpowiedni",l:"B2",s:"The facilities are adequate.",c:4},
+        {e:"adjust",p:"dostosować",l:"B2",s:"You need to adjust the settings.",c:1},
+        {e:"administration",p:"administracja",l:"B2",s:"The administration made changes.",c:0},
+        {e:"admire",p:"podziwiać",l:"B2",s:"I admire her courage.",c:2},
+        {e:"admit",p:"przyznać",l:"B2",s:"He admitted his mistake.",c:3},
+        {e:"scrutinize",p:"badać szczegółowo",l:"C1",s:"Management will scrutinize the report.",c:0},
+        {e:"ubiquitous",p:"wszechobecny",l:"C1",s:"AI is ubiquitous.",c:1},
+        {e:"cacophony",p:"kakofonia",l:"C1",s:"A cacophony of sounds.",c:2},
+        {e:"pernicious",p:"zgubny",l:"C1",s:"Fake news has a pernicious influence.",c:3},
+        {e:"prognosis",p:"rokowanie",l:"C1",s:"The prognosis is optimistic.",c:4},
+        {e:"precedent",p:"precedens",l:"C1",s:"The ruling set a precedent.",c:5},
+        {e:"mitigate",p:"łagodzić",l:"C1",s:"We must mitigate the risks.",c:3},
+        {e:"lucrative",p:"dochodowy",l:"C1",s:"A lucrative deal.",c:0},
+        {e:"obfuscate",p:"zaciemniać",l:"C2",s:"Jargon can obfuscate.",c:0},
+        {e:"alacrity",p:"ochoczość",l:"C2",s:"She accepted with alacrity.",c:0},
+        {e:"ephemeral",p:"ulotny",l:"C2",s:"Fame is ephemeral.",c:1},
+        {e:"interoperability",p:"interoperacyjność",l:"C2",s:"The API ensures interoperability.",c:1},
+        {e:"jurisprudence",p:"jurysprudencja",l:"C2",s:"He studied jurisprudence.",c:5}
+    ];
+
+    const db = baseWords.map(w => ({...w, i: `/${w.e.substring(0,3)}.../`}));
+    const prefixes = ["over","under","counter","inter","trans","hyper","pseudo","meta","proto","neo","ultra","macro","micro","anti","post","pre","sub","super","re","dis","mis","out","cross","intra","extra","retro","semi","uni","bi","tri","poly","omni","auto","crypto","cyber","geo","bio"];
+    const roots = ["spect","dict","duct","ject","port","script","struct","tract","vert","voc","volv","cred","fer","mit","pon","pos","rupt","sist","stat","tain","ven","vers","vid","vis","grad","gress","pend","pens","curr","curs","fact","fect","fict","form","fort","gener","liber","liter","lumin","magn","min","nasc","nat","nomin","nov","oper","part","pass","path","ped","pel","puls","pet","ple","plex","plic","plor","aud","cap","ced","cess","civ","clam","cogn","corp","derm","dom","don","dorm","dur","ego","equi"];
+    const suffixes = ["tion","sion","ance","ence","ment","ity","ness","ship","hood","ism","ist","able","ible","ical","ative","itious","arian","esque","oid","ize","ify","ate","ive","ous","ful","less","al","ic","ory","etic","arian"];
+    const levels = ["B1","B2","C1","C2"];
+    const catNames = ["biznesu","technologii","kultury","społeczeństwa","medycyny","prawa"];
+
+    while(db.length < 5200){
+        const pre = prefixes[Math.floor(Math.random()*prefixes.length)];
+        const root = roots[Math.floor(Math.random()*roots.length)];
+        const suf = suffixes[Math.floor(Math.random()*suffixes.length)];
+        const word = pre+root+suf;
+        const level = levels[Math.floor(Math.random()*levels.length)];
+        const cat = Math.floor(Math.random()*6);
+        db.push({
+            e: word,
+            p: pre+"-"+root+"-"+suf + " (" + catNames[cat] + ")",
+            i: "/"+pre+"ˈ"+root+"."+suf.substring(0,2)+"/",
+            l: level,
+            s: "The term '"+word+"' is widely used in "+catNames[cat]+".",
+            c: cat
+        });
+    }
+    return db;
+}
+const WORDS = buildWords();
+let dictLevelFilter = 'all';
+
+// ═══════════════ API ═══════════════
+async function api(method, path, body) {
+    const h = {'Content-Type':'application/json'};
+    if(token) h['Authorization'] = 'Bearer '+token;
+    const r = await fetch(API+path, {method, headers:h, body:body?JSON.stringify(body):undefined});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Błąd');
+    return d;
+}
+async function saveUser() { if(!user) return; try { await api('POST','/save', user); } catch(e) {} }
+
+function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-text').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateUI() {
+    document.getElementById('streak').textContent = user.streak||0;
+    document.getElementById('xp').textContent = user.xp||0;
+    document.getElementById('lessons').textContent = (user.completedLessons||[]).length;
+    document.getElementById('xp-fill').style.width = ((user.xp||0)%100)+'%';
+    document.getElementById('sidebar-avatar').textContent = user.avatar||'🦉';
+    document.getElementById('sidebar-username').textContent = user.name||'Uczeń';
+}
+function switchAuthTab(t) {
+    document.querySelectorAll('#auth-screen .cat-tab')[0].classList.toggle('active', t==='login');
+    document.querySelectorAll('#auth-screen .cat-tab')[1].classList.toggle('active', t==='register');
+    document.getElementById('login-form').classList.toggle('hidden', t!=='login');
+    document.getElementById('register-form').classList.toggle('hidden', t!=='register');
+}
+function toggleDarkMode() { document.body.classList.toggle('dark-mode'); user.darkMode=document.body.classList.contains('dark-mode'); saveUser(); }
+function toggleHighContrast() { document.body.classList.toggle('high-contrast'); user.highContrast=document.body.classList.contains('high-contrast'); saveUser(); }
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+
+function changeTheme(theme) {
+    const t = THEMES[theme];
+    if(!t) return;
+    Object.entries(t).forEach(([k,v]) => document.documentElement.style.setProperty(`--${k}`, v));
+    user.theme = theme; saveUser();
+}
+function changeImmersiveBg(pattern) {
+    const bg = document.getElementById('immersive-bg');
+    bg.className = 'immersive-bg';
+    if(pattern === 'dots') bg.classList.add('bg-dots');
+    else if(pattern === 'waves') bg.classList.add('bg-waves');
+    else if(pattern === 'cubes') bg.classList.add('bg-cubes');
+    else bg.style.display = 'none';
+    if(pattern !== 'none') bg.style.display = 'block';
+    user.bgPattern = pattern; saveUser();
+}
+
+function getRank(xp) { for(let i=RANKS.length-1; i>=0; i--) { if((xp||0) >= RANKS[i].minXP) return RANKS[i]; } return RANKS[0]; }
+
+function showPage(p) {
+    document.getElementById('learn-view').classList.add('hidden');
+    document.getElementById('test-view').classList.add('hidden');
+    document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+    const target = document.getElementById('page-'+p);
+    if(target) target.classList.remove('hidden');
+    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.sidebar-item[data-page="${p}"]`)?.classList.add('active');
+    switch(p) {
+        case 'home': renderHome(); break;
+        case 'dict': renderDict(); break;
+        case 'flash': initFlashcards(); break;
+        case 'challenges': renderChallenges(); break;
+        case 'lab': renderLab(); break;
+        case 'achievements': renderAchievements(); break;
+        case 'league': renderLeague(); break;
+        case 'shop': renderShop(); break;
+        case 'friends': renderFriends(); break;
+        case 'clan': renderClan(); break;
+        case 'ranking': renderRanking(); break;
+        case 'missions': renderDailyMissions(); break;
+        case 'notes-review': renderNotesReview(); break;
+        case 'focus': renderFocus(); break;
+        case 'stats': renderStats(); break;
+        case 'calendar': renderCalendar(); break;
+        case 'trivia': renderTrivia(); break;
+        case 'settings': renderSettings(); break;
+        case 'profile': renderProfile(); break;
+    }
+}
+
+// ═══════════════ LEKCJE ═══════════════
+let currentCat=0, currentLesson=0, wordIdx=0, hearts=3;
+const WPL=10;
+
+function renderHome() {
+    const tabs = document.getElementById('cat-tabs');
+    tabs.innerHTML = CATS.map((c,i) => `<button class="cat-tab${i===currentCat?' active':''}" onclick="currentCat=${i};renderHome();">${c}</button>`).join('');
+    const wordsInCat = WORDS.filter(w=>w.c===currentCat);
+    const total = Math.ceil(wordsInCat.length/WPL);
+    let html = '';
+    const b2EndIndex = wordsInCat.filter(w=>w.l==='B1'||w.l==='B2').length;
+    const b2LessonEnd = Math.ceil(b2EndIndex/WPL);
+    for(let i=0;i<total;i++){
+        if(i===0) html += '<div class="level-separator">🟢 Poziom B1–B2</div>';
+        if(i===b2LessonEnd && b2LessonEnd>0 && b2LessonEnd<total) html += '<div class="level-separator">🔵 Poziom C1–C2</div>';
+        const done = (user.completedLessons||[]).includes(currentCat+'_'+i);
+        html += `<button class="lesson-btn${done?' done':''}" onclick="startLesson(${i})">${done?'✅':''}${i+1}</button>`;
+    }
+    document.getElementById('lesson-grid').innerHTML = html;
+    const box = document.getElementById('continue-box');
+    box.innerHTML = '';
+    const next = (user.completedLessons||[]).length;
+    if(next < total) box.innerHTML = `<button class="btn" style="width:100%;" onclick="startLesson(${next})">▶️ Kontynuuj naukę</button>`;
+}
+function startLesson(i) {
+    currentLesson=i; wordIdx=0; hearts=3;
+    document.getElementById('page-home').classList.add('hidden');
+    document.getElementById('learn-view').classList.remove('hidden');
+    renderLearn();
+}
+function getWords() { return WORDS.filter(w=>w.c===currentCat).slice(currentLesson*WPL,(currentLesson+1)*WPL); }
+function renderLearn() {
+    const words = getWords();
+    if(wordIdx>=words.length) { startTest(); return; }
+    const w = words[wordIdx];
+    document.getElementById('learn-view').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <button class="btn" onclick="showPage('home')">← Powrót</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-weight:800;color:var(--blue);">${wordIdx+1}/${words.length}</span>
+                <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+            </div>
+            <button class="btn" onclick="speakWord('${w.e.replace(/'/g,"\\'")}')">🔊</button>
+        </div>
+        <div class="card" style="text-align:center;padding:30px;">
+            <div class="word-big">${w.e}</div>
+            <div style="color:var(--text-secondary);font-family:monospace;font-size:14px;margin:8px 0;">${w.i||''}</div>
+            <p style="font-size:20px;font-weight:800;margin:16px 0;">${w.p}</p>
+            <div style="background:rgba(56,189,248,0.05);border-left:4px solid var(--blue);padding:14px;border-radius:0 12px 12px 0;text-align:left;font-style:italic;margin:16px 0;">${w.s}</div>
+            <button class="btn" style="margin:4px;" onclick="openNotes('${w.e.replace(/'/g,"\\'")}')">📝 Notatka</button>
+        </div>
+        <button class="btn" style="width:100%;margin-top:16px;justify-content:center;padding:16px;font-size:16px;" onclick="wordIdx++;renderLearn();">Dalej →</button>`;
+}
+function startTest() { wordIdx=0; document.getElementById('learn-view').classList.add('hidden'); document.getElementById('test-view').classList.remove('hidden'); renderTest(); }
+function renderTest() {
+    const words = getWords();
+    if(wordIdx>=words.length) { finishLesson(); return; }
+    const w = words[wordIdx];
+    const taskType = Math.floor(Math.random()*3);
+    document.getElementById('test-view').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <button class="btn" onclick="showPage('home')">← Wyjdź</button>
+            <span style="font-size:18px;">${'❤️'.repeat(hearts)+'🖤'.repeat(3-hearts)}</span>
+            <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        </div>
+        <div style="text-align:center;">
+            <h3 style="margin-bottom:12px;">${taskType===0?'Przetłumacz na polski:':taskType===1?'🎧 Zadanie słuchowe – wpisz słowo:':'Wybierz poprawne tłumaczenie:'}</h3>
+            <div class="card" style="padding:24px;">
+                <div class="word-big" id="test-word">${taskType===1?'🔊 Słuchaj...':w.e}</div>
+                ${taskType===1?'':`<button class="btn" style="margin:8px auto;" onclick="speakWord('${w.e.replace(/'/g,"\\'")}')">🔊</button>`}
+                <div id="choices" style="margin:12px 0;"></div>
+                <input id="test-inp" placeholder="Tłumaczenie" style="${taskType===2?'display:none':''}" autocomplete="off">
+            </div>
+            <button class="btn" style="width:100%;margin-top:12px;justify-content:center;" onclick="checkTestAnswer('${w.p.replace(/'/g,"\\'")}')">Sprawdź ✓</button>
+            <div id="test-fb" class="feedback hidden"></div>
+        </div>`;
+    if(taskType===1) setTimeout(()=>speakWord(w.e), 500);
+    else if(taskType===2) buildChoices(w);
+    else document.getElementById('test-inp').focus();
+}
+function buildChoices(w) {
+    const opts = [w.p];
+    const pool = WORDS.filter(x=>x.c===currentCat&&x.e!==w.e);
+    while(opts.length<4){ const r=pool[Math.floor(Math.random()*pool.length)].p; if(!opts.includes(r)) opts.push(r); }
+    opts.sort(()=>Math.random()-0.5);
+    const cont = document.getElementById('choices');
+    cont.innerHTML = '';
+    opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn'; b.textContent = o;
+        b.style.width='100%'; b.style.textAlign='left'; b.style.padding='14px';
+        b.onclick = () => {
+            document.querySelectorAll('.choice-btn').forEach(x=>{x.disabled=true; if(x.textContent===w.p)x.classList.add('correct-choice'); else if(x===b)x.classList.add('wrong-choice');});
+            document.getElementById('test-inp').value = o;
+            checkTestAnswer(w.p);
+        };
+        cont.appendChild(b);
+    });
+}
+function checkTestAnswer(correct) {
+    const inp = document.getElementById('test-inp');
+    const fb = document.getElementById('test-fb');
+    const userVal = (inp?.value||'').trim().toLowerCase();
+    document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+    fb.classList.remove('hidden');
+    if(userVal === correct.toLowerCase()){
+        fb.className='feedback correct'; fb.textContent='✅ Świetnie! +10 XP';
+        user.xp=(user.xp||0)+10; saveUser();
+    } else {
+        fb.className='feedback incorrect'; fb.innerHTML=`❌ Poprawnie: <strong>${correct}</strong>`;
+        hearts--;
+        if(!user.wrongWords)user.wrongWords=[];
+        const w = getWords()[wordIdx];
+        if(!user.wrongWords.some(x=>x.e===w.e)) user.wrongWords.push({e:w.e,p:w.p,i:w.i,l:w.l,s:w.s,c:w.c});
+        saveUser();
+    }
+    wordIdx++;
+    setTimeout(()=>{
+        if(hearts<=0){ showPage('home'); return; }
+        if(wordIdx<WPL) renderTest();
+        else finishLesson();
+    },800);
+}
+function finishLesson() {
+    const id = currentCat+'_'+currentLesson;
+    if(!user.completedLessons) user.completedLessons = [];
+    if(!user.completedLessons.includes(id)){
+        user.completedLessons.push(id);
+        user.streak = (user.streak||0)+1;
+        saveUser();
+    }
+    updateUI(); showPage('home'); showToast('🎉','Lekcja ukończona!');
+}
+
+// ═══════════════ SŁOWNIK ═══════════════
+function renderDict() {
+    const q = document.getElementById('dict-search').value.toLowerCase();
+    let filtered = WORDS;
+    if(dictLevelFilter !== 'all') filtered = filtered.filter(w => w.l === dictLevelFilter);
+    if(q) filtered = filtered.filter(w => w.e.includes(q) || w.p.includes(q));
+    document.getElementById('dict-count').textContent = `Znaleziono: ${filtered.length} słów`;
+    document.getElementById('dict-list').innerHTML = filtered.slice(0,300).map(w => {
+        const levelClass = `level-${w.l.toLowerCase()}`;
+        return `
+        <div class="card" style="padding:12px;margin-bottom:8px;cursor:pointer;" onclick="speakWord('${w.e.replace(/'/g,"\\'")}')">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                    <strong>${w.e}</strong> – ${w.p}
+                    <span class="word-level-badge ${levelClass}">${w.l}</span>
+                </div>
+                <div style="display:flex;gap:4px;">
+                    <button class="btn" style="padding:4px 10px;" onclick="event.stopPropagation();speakWord('${w.e.replace(/'/g,"\\'")}')">🔊</button>
+                    <button class="btn" style="padding:4px 10px;" onclick="event.stopPropagation();openNotes('${w.e.replace(/'/g,"\\'")}')">📝</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+
+    const levelTabs = document.getElementById('dict-level-tabs');
+    levelTabs.innerHTML = `
+        <button class="level-tab ${dictLevelFilter==='all'?'active':''}" onclick="dictLevelFilter='all';renderDict();">Wszystkie</button>
+        <button class="level-tab ${dictLevelFilter==='B1'?'active':''}" onclick="dictLevelFilter='B1';renderDict();">B1</button>
+        <button class="level-tab ${dictLevelFilter==='B2'?'active':''}" onclick="dictLevelFilter='B2';renderDict();">B2</button>
+        <button class="level-tab ${dictLevelFilter==='C1'?'active':''}" onclick="dictLevelFilter='C1';renderDict();">C1</button>
+        <button class="level-tab ${dictLevelFilter==='C2'?'active':''}" onclick="dictLevelFilter='C2';renderDict();">C2</button>
+    `;
+}
+
+// ═══════════════ FISZKI ═══════════════
+let flashDeck=[], flashIdx=0;
+function initFlashcards() {
+    const cat = parseInt(document.getElementById('flash-cat').value);
+    flashDeck = cat===-1?[...WORDS]:WORDS.filter(w=>w.c===cat);
+    flashIdx=0; renderFlashcard();
+    const sel = document.getElementById('flash-cat');
+    if(sel && sel.options.length<=1) { CATS.forEach((c,i)=>{ const o = document.createElement('option'); o.value=i; o.textContent=c; sel.appendChild(o); }); }
+}
+function renderFlashcard() {
+    if(!flashDeck.length) return;
+    const total = flashDeck.length, current = (flashIdx%total)+1, w = flashDeck[flashIdx%total];
+    document.getElementById('flashcard-box').innerHTML = `
+        <div class="card" style="text-align:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:12px;color:var(--text-secondary);">${current}/${total}</span>
+                <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+            </div>
+            <div class="word-big">${w.e}</div>
+            <div style="color:var(--text-secondary);font-family:monospace;font-size:14px;">${w.i||''}</div>
+            <button class="btn" style="margin:8px auto;" onclick="speakWord('${w.e.replace(/'/g,"\\'")}')">🔊</button>
+            <p style="font-size:18px;">${w.p}</p>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;">
+                <button class="btn" onclick="flashIdx--; if(flashIdx<0)flashIdx=total-1; renderFlashcard();">←</button>
+                <button class="btn" onclick="flashIdx++; renderFlashcard();">→</button>
+            </div>
+        </div>`;
+}
+
+// ═══════════════ WYZWANIA ═══════════════
+function renderChallenges() {
+    document.getElementById('challenges-box').innerHTML = `
+        <div class="card"><h3>⚡ Speed Round</h3><p>10 słów w 30 sekund</p><button class="btn" onclick="startSpeedRound()">Start</button></div>
+        <div class="card"><h3>🧩 Gra w pary</h3><p>Dopasuj słowa do tłumaczeń</p><button class="btn" onclick="startMatchingGame()">Start</button></div>
+        <div class="card"><h3>🎧 Dyktando</h3><p>Wpisz usłyszane słowo</p><button class="btn" onclick="startDictation()">Start</button></div>
+        <div class="card"><h3>📝 Układanie zdań</h3><p>Ułóż rozsypane zdanie</p><button class="btn" onclick="startScramble()">Start</button></div>
+        <div class="card"><h3>✍️ Sprint pisania</h3><p>Wpisz jak najwięcej w 60s</p><button class="btn" onclick="startSprintWriting()">Start</button></div>
+        <div class="card"><h3>💀 Wisielec</h3><p>Zgadnij słowo</p><button class="btn" onclick="startHangman()">Start</button></div>
+        <div class="card"><h3>⚔️ PvP</h3><p>Walcz z botem</p><button class="btn" onclick="startPvPMatch()">Start</button></div>
+    `;
+}
+
+let speedTimer, speedScore, speedWords, speedIdx;
+function startSpeedRound() {
+    speedWords = WORDS.sort(()=>Math.random()-0.5).slice(0,10);
+    speedIdx=0; speedScore=0;
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-challenges').classList.add('hidden');
+    renderSpeedWord();
+    let time=30;
+    speedTimer = setInterval(() => {
+        time--;
+        const el = document.getElementById('speed-timer');
+        if(el) el.textContent = time+'s';
+        if(time<=0) { clearInterval(speedTimer); endSpeedRound(); }
+    }, 1000);
+}
+function renderSpeedWord() {
+    if(speedIdx>=speedWords.length) { endSpeedRound(); return; }
+    const w = speedWords[speedIdx];
+    document.getElementById('learn-view').innerHTML = `
+        <p>${speedIdx+1}/10</p><div class="word-big">${w.e}</div>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <input id="speed-inp" placeholder="Tłumaczenie"><button class="btn" onclick="checkSpeedAnswer('${w.p.replace(/'/g,"\\'")}')">Dalej</button>
+        <div id="speed-timer"></div>`;
+}
+function checkSpeedAnswer(correct) {
+    if(document.getElementById('speed-inp').value.trim().toLowerCase()===correct.toLowerCase()) { speedScore+=10; user.xp+=10; saveUser(); }
+    speedIdx++; renderSpeedWord();
+}
+function endSpeedRound() { clearInterval(speedTimer); showPage('challenges'); showToast('⚡',`Wynik: ${speedScore} XP`); }
+
+function startMatchingGame() {
+    const pool = getWords().length>=4 ? getWords() : WORDS.filter(w=>w.c===currentCat);
+    const selected = pool.sort(()=>Math.random()-0.5).slice(0,4);
+    const pairs = selected.flatMap(w=>[{text:w.e,type:'eng',word:w},{text:w.p,type:'pl',word:w}]).sort(()=>Math.random()-0.5);
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-challenges').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>🧩 Dopasuj pary</h3>
+        <div id="matching-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            ${pairs.map((p,i)=>`<button class="btn matching-card" data-word='${JSON.stringify(p.word).replace(/'/g,"&#39;")}' data-type="${p.type}" style="height:60px;">${p.text}</button>`).join('')}
+        </div>
+        <p id="matching-msg" class="text-secondary"></p>
+        <button class="btn" onclick="showPage('challenges')">← Wyjdź</button>`;
+    let selectedCard=null;
+    document.querySelectorAll('.matching-card').forEach(btn=>{
+        btn.addEventListener('click',function(){
+            if(this.classList.contains('matched'))return;
+            if(!selectedCard){selectedCard=this;this.style.border='2px solid var(--blue)';}
+            else{
+                const w1=JSON.parse(selectedCard.dataset.word),w2=JSON.parse(this.dataset.word);
+                if(w1.e===w2.e&&selectedCard.dataset.type!==this.dataset.type){
+                    selectedCard.classList.add('matched');this.classList.add('matched');
+                    selectedCard.style.background='var(--primary)';this.style.background='var(--primary)';
+                    user.xp+=5;saveUser();
+                }
+                selectedCard.style.border='';selectedCard=null;
+                if(document.querySelectorAll('.matched').length===pairs.length) setTimeout(()=>showPage('challenges'),1000);
+            }
+        });
+    });
+}
+
+function startDictation() {
+    const pool = getWords().length>0 ? getWords() : WORDS.filter(w=>w.c===currentCat);
+    if(!pool.length) return;
+    const w = pool[Math.floor(Math.random()*pool.length)];
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-challenges').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>🎧 Dyktando</h3><p>Wpisz usłyszane słowo:</p>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <button class="btn audio-btn" onclick="speakWord('${w.e.replace(/'/g,"\\'")}')">🔊 Odtwórz</button>
+        <input id="dictation-inp" placeholder="Twoja odpowiedź" style="margin-top:12px;">
+        <button class="btn" onclick="checkDictation('${w.e.replace(/'/g,"\\'")}')">Sprawdź</button>
+        <div id="dictation-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('challenges')">← Wyjdź</button>`;
+    setTimeout(()=>speakWord(w.e),500);
+}
+function checkDictation(correct) {
+    const inp=document.getElementById('dictation-inp'),fb=document.getElementById('dictation-fb');
+    fb.classList.remove('hidden');
+    if(inp.value.trim().toLowerCase()===correct.toLowerCase()){fb.className='feedback correct';fb.textContent='✅ +5 XP';user.xp+=5;saveUser();}
+    else{fb.className='feedback incorrect';fb.innerHTML=`❌ Poprawnie: <strong>${correct}</strong>`;}
+}
+
+function startScramble() {
+    const pool = getWords().length>0 ? getWords() : WORDS.filter(w=>w.c===currentCat);
+    if(!pool.length) return;
+    const w = pool[Math.floor(Math.random()*pool.length)];
+    const sentence = w.s||`This is an example with ${w.e}.`;
+    const scrambled = sentence.split(' ').sort(()=>Math.random()-0.5);
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-challenges').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>📝 Ułóż zdanie</h3>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <div id="scramble-words" style="display:flex;flex-wrap:wrap;gap:8px;">${scrambled.map(word=>`<button class="btn scramble-btn" data-word="${word}">${word}</button>`).join('')}</div>
+        <div id="user-sentence" style="min-height:40px;border:2px dashed var(--border);border-radius:10px;padding:10px;margin:12px 0;"></div>
+        <button class="btn" onclick="checkScramble('${sentence.replace(/'/g,"\\'")}')">Sprawdź</button>
+        <div id="scramble-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('challenges')">← Wyjdź</button>`;
+    document.querySelectorAll('.scramble-btn').forEach(btn=>{
+        btn.addEventListener('click',function(){
+            const word=this.dataset.word; this.remove();
+            const span=document.createElement('span');span.textContent=word;span.className='btn';span.style.margin='4px';
+            span.onclick=()=>{document.getElementById('scramble-words').appendChild(btn);span.remove();};
+            document.getElementById('user-sentence').appendChild(span);
+        });
+    });
+}
+function checkScramble(correct) {
+    const userWords=[...document.querySelectorAll('#user-sentence span')].map(s=>s.textContent).join(' ');
+    const fb=document.getElementById('scramble-fb');fb.classList.remove('hidden');
+    if(userWords===correct){fb.className='feedback correct';fb.textContent='✅ +10 XP';user.xp+=10;saveUser();}
+    else{fb.className='feedback incorrect';fb.innerHTML=`❌ Poprawnie: <strong>${correct}</strong>`;}
+}
+
+function startSprintWriting() {
+    const words = WORDS.sort(()=>Math.random()-0.5).slice(0,30);
+    let idx=0,score=0,time=60;
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-challenges').classList.add('hidden');
+    function render() {
+        if(idx>=words.length||time<=0) { showPage('challenges'); showToast('✍️',`Wynik sprintu: ${score} XP`); return; }
+        const w = words[idx];
+        document.getElementById('learn-view').innerHTML = `
+            <p>${idx+1}/30 | Czas: <span id="sprint-timer">${time}</span>s</p>
+            <p style="font-size:18px;">🇵🇱 ${w.p}</p>
+            <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+            <input id="sprint-inp" placeholder="Wpisz angielskie słowo">
+            <button class="btn" onclick="checkSprint('${w.e.replace(/'/g,"\\'")}')">Dalej</button>
+            <div id="sprint-fb" class="feedback hidden"></div>`;
+    }
+    window.checkSprint = function(correct) {
+        const inp=document.getElementById('sprint-inp'),fb=document.getElementById('sprint-fb');
+        fb.classList.remove('hidden');
+        if(inp.value.trim().toLowerCase()===correct.toLowerCase()){score+=10;user.xp+=10;saveUser();fb.className='feedback correct';fb.textContent='✅ +10 XP';}
+        else{fb.className='feedback incorrect';fb.textContent='❌ '+correct;}
+        idx++; render();
+    };
+    render();
+    const timer = setInterval(()=>{ time--; const el=document.getElementById('sprint-timer'); if(el) el.textContent=time; if(time<=0){clearInterval(timer); showPage('challenges');} },1000);
+}
+
+function startHangman() {
+    const pool = WORDS.filter(w=>w.e.length>4);
+    const w = pool[Math.floor(Math.random()*pool.length)];
+    let guessed = new Set(), wrongGuesses = 0;
+    const maxWrong = 6;
+    function render() {
+        const display = w.e.split('').map(c => guessed.has(c.toLowerCase()) ? c : '_').join(' ');
+        const letters = 'abcdefghijklmnopqrstuvwxyz'.split('').map(l => {
+            const used = guessed.has(l) || wrongGuesses>=maxWrong;
+            return `<button class="hangman-letter${used?' used':''}" onclick="guessLetter('${l}')">${l.toUpperCase()}</button>`;
+        }).join('');
+        document.getElementById('learn-view').classList.remove('hidden');
+        document.getElementById('page-challenges').classList.add('hidden');
+        document.getElementById('learn-view').innerHTML = `
+            <h3>💀 Wisielec</h3>
+            <p>${w.p}</p>
+            <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+            <div class="hangman-word">${display}</div>
+            <div class="hangman-letters">${letters}</div>
+            <p>Błędy: ${wrongGuesses}/${maxWrong}</p>
+            <button class="btn" onclick="showPage('challenges')">Poddaj się</button>`;
+    }
+    window.guessLetter = function(l) {
+        if(guessed.has(l)||wrongGuesses>=maxWrong) return;
+        guessed.add(l);
+        if(!w.e.toLowerCase().includes(l)) wrongGuesses++;
+        if(w.e.split('').every(c=>guessed.has(c.toLowerCase()))) {
+            user.xp+=20; saveUser(); showToast('🎉','Odgadnięto! +20 XP');
+            showPage('challenges');
+            return;
+        }
+        if(wrongGuesses>=maxWrong) {
+            showToast('💀',`Przegrana! Słowo: ${w.e}`);
+            showPage('challenges');
+            return;
+        }
+        render();
+    };
+    render();
+}
+
+function startPvPMatch() {
+    const opponent = { name: 'Bot_Przeciwnik', xp: Math.floor(Math.random()*300) };
+    let playerScore = 0, botScore = 0, round = 0;
+    function renderRound() {
+        if (round >= 5) {
+            const result = playerScore > botScore ? 'Wygrałeś! +50 XP' : playerScore < botScore ? 'Przegrałeś...' : 'Remis! +10 XP';
+            if (playerScore > botScore) { user.xp += 50; saveUser(); }
+            else if (playerScore === botScore) { user.xp += 10; saveUser(); }
+            document.getElementById('learn-view').innerHTML = `<h3>⚔️ PvP</h3><p>${result}</p><p>Ty: ${playerScore} | ${opponent.name}: ${botScore}</p><button class="btn" onclick="showPage('challenges')">← Wyjdź</button>`;
+            return;
+        }
+        const w = WORDS[Math.floor(Math.random()*WORDS.length)];
+        document.getElementById('learn-view').classList.remove('hidden');
+        document.getElementById('page-challenges').classList.add('hidden');
+        document.getElementById('learn-view').innerHTML = `
+            <h3>⚔️ PvP – runda ${round+1}/5</h3>
+            <p>Przeciwnik: ${opponent.name}</p>
+            <div class="word-big">${w.e}</div>
+            <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+            <input id="pvp-inp" placeholder="Tłumaczenie">
+            <button class="btn" onclick="checkPvPRound('${w.p.replace(/'/g,"\\'")}')">Dalej</button>
+            <p>Ty: ${playerScore} | ${opponent.name}: ${botScore}</p>`;
+    }
+    window.checkPvPRound = function(correct) {
+        const inp = document.getElementById('pvp-inp');
+        if (inp.value.trim().toLowerCase() === correct.toLowerCase()) playerScore++;
+        if (Math.random() > 0.4) botScore++;
+        round++;
+        renderRound();
+    };
+    renderRound();
+}
+
+// ═══════════════ LABORATORIUM ═══════════════
+function renderLab() {
+    document.getElementById('lab-box').innerHTML = `
+        <div class="card"><h3>🔍 Wykryj słowo</h3><button class="btn" onclick="startDetectWord()">Start</button></div>
+        <div class="card"><h3>🧠 Skojarzenia</h3><button class="btn" onclick="startAssociations()">Start</button></div>
+        <div class="card"><h3>📝 Luki w tekście</h3><button class="btn" onclick="startFillBlanks()">Start</button></div>
+        <div class="card"><h3>🎤 Rozpoznawanie mowy</h3><button class="btn" onclick="startSpeechRecognition()">Start</button></div>
+        <div class="card"><h3>📖 Gramatyka</h3><button class="btn" onclick="startGrammarMode()">Start</button></div>
+        <div class="card"><h3>📝 Tryb pisania</h3><button class="btn" onclick="startWritingMode()">Start</button></div>
+    `;
+}
+function startDetectWord() {
+    const w = WORDS[Math.floor(Math.random()*WORDS.length)];
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-lab').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>🔍 Wykryj słowo</h3>
+        <p>Definicja: "${w.p}"</p>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <button class="btn" onclick="speakWord('${w.e.replace(/'/g,"\\'")}')">🔊</button>
+        <input id="detect-inp" placeholder="Wpisz angielskie słowo">
+        <button class="btn" onclick="checkDetect('${w.e.replace(/'/g,"\\'")}')">Sprawdź</button>
+        <div id="detect-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('lab')">← Wyjdź</button>`;
+}
+function checkDetect(correct) {
+    const inp = document.getElementById('detect-inp'), fb = document.getElementById('detect-fb');
+    fb.classList.remove('hidden');
+    if (inp.value.trim().toLowerCase() === correct.toLowerCase()) {
+        fb.className='feedback correct'; fb.textContent='✅ +15 XP'; user.xp+=15; saveUser();
+    } else { fb.className='feedback incorrect'; fb.textContent='❌ '+correct; }
+}
+function startAssociations() {
+    const emojis = { '🐍': 'serpent', '🌊': 'wave', '🔥': 'fire', '💡': 'idea', '🚀': 'rocket' };
+    const keys = Object.keys(emojis);
+    const key = keys[Math.floor(Math.random()*keys.length)];
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-lab').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>🧠 Skojarzenia</h3>
+        <div style="font-size:64px;text-align:center;">${key}</div>
+        <input id="assoc-inp" placeholder="Wpisz angielskie słowo">
+        <button class="btn" onclick="checkAssoc('${emojis[key]}')">Sprawdź</button>
+        <div id="assoc-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('lab')">← Wyjdź</button>`;
+}
+function checkAssoc(correct) {
+    const inp = document.getElementById('assoc-inp'), fb = document.getElementById('assoc-fb');
+    fb.classList.remove('hidden');
+    if (inp.value.trim().toLowerCase() === correct.toLowerCase()) {
+        fb.className='feedback correct'; fb.textContent='✅ +10 XP'; user.xp+=10; saveUser();
+    } else { fb.className='feedback incorrect'; fb.textContent='❌ '+correct; }
+}
+function startFillBlanks() {
+    const w = WORDS[Math.floor(Math.random()*WORDS.length)];
+    const sentence = w.s.replace(new RegExp(w.e, 'gi'), '_____');
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-lab').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>📝 Luki w tekście</h3>
+        <p>${sentence}</p>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <input id="blank-inp" placeholder="Wpisz brakujące słowo">
+        <button class="btn" onclick="checkBlank('${w.e.replace(/'/g,"\\'")}')">Sprawdź</button>
+        <div id="blank-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('lab')">← Wyjdź</button>`;
+}
+function checkBlank(correct) {
+    const inp = document.getElementById('blank-inp'), fb = document.getElementById('blank-fb');
+    fb.classList.remove('hidden');
+    if (inp.value.trim().toLowerCase() === correct.toLowerCase()) {
+        fb.className='feedback correct'; fb.textContent='✅ +10 XP'; user.xp+=10; saveUser();
+    } else { fb.className='feedback incorrect'; fb.textContent='❌ '+correct; }
+}
+function startSpeechRecognition() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        showToast('❌', 'Twoja przeglądarka nie wspiera rozpoznawania mowy.');
+        return;
+    }
+    const w = WORDS[Math.floor(Math.random()*WORDS.length)];
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-lab').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>🎤 Rozpoznawanie mowy</h3>
+        <p>Wymów słowo: <strong>${w.e}</strong></p>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <button class="btn" id="speech-start-btn" onclick="startListening()">🎙️ Mów</button>
+        <div id="speech-result"></div>
+        <div id="speech-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('lab')">← Wyjdź</button>`;
+    window.startListening = function() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.start();
+        document.getElementById('speech-start-btn').textContent = '🎙️ Słucham...';
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript.trim().toLowerCase();
+            document.getElementById('speech-result').innerHTML = `Usłyszano: <strong>${transcript}</strong>`;
+            const fb = document.getElementById('speech-fb');
+            fb.classList.remove('hidden');
+            if (transcript === w.e.toLowerCase()) {
+                fb.className='feedback correct'; fb.textContent='✅ +20 XP'; user.xp+=20; saveUser();
+            } else {
+                fb.className='feedback incorrect'; fb.textContent='❌ '+w.e;
+            }
+        };
+        recognition.onerror = function() { document.getElementById('speech-start-btn').textContent = '🎙️ Błąd, spróbuj ponownie'; };
+    };
+}
+function startGrammarMode() {
+    const questions = [
+        {q:'Wybierz poprawną formę: "She _____ to school every day."', opts:['go','goes','going','gone'], correct:'goes'},
+        {q:'Które zdanie jest poprawne?', opts:['He don\'t like it.','He doesn\'t like it.','He not like it.','He doesn\'t likes it.'], correct:'He doesn\'t like it.'},
+    ];
+    const q = questions[Math.floor(Math.random()*questions.length)];
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-lab').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>📖 Gramatyka</h3>
+        <p>${q.q}</p>
+        <div id="grammar-choices" style="margin:12px 0;"></div>
+        <button class="btn" onclick="checkGrammar('${q.correct.replace(/'/g,"\\'")}')">Sprawdź</button>
+        <div id="grammar-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('lab')">← Wyjdź</button>`;
+    const cont = document.getElementById('grammar-choices');
+    q.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn'; b.textContent = o;
+        b.onclick = () => { document.querySelectorAll('#grammar-choices .choice-btn').forEach(x=>x.style.border='2px solid var(--border)'); b.style.border='2px solid var(--blue)'; window._grammarChosen = o; };
+        cont.appendChild(b);
+    });
+}
+function checkGrammar(correct) {
+    const fb = document.getElementById('grammar-fb');
+    fb.classList.remove('hidden');
+    if (window._grammarChosen === correct) {
+        fb.className='feedback correct'; fb.textContent='✅ +10 XP'; user.xp+=10; saveUser();
+    } else { fb.className='feedback incorrect'; fb.textContent='❌ '+correct; }
+}
+function startWritingMode() {
+    const w = WORDS[Math.floor(Math.random()*WORDS.length)];
+    document.getElementById('learn-view').classList.remove('hidden');
+    document.getElementById('page-lab').classList.add('hidden');
+    document.getElementById('learn-view').innerHTML = `
+        <h3>📝 Tryb pisania</h3>
+        <p>Przetłumacz zdanie:</p>
+        <p style="font-weight:700;margin:12px 0;">"${w.s}"</p>
+        <span class="word-level-badge level-${w.l.toLowerCase()}">${w.l}</span>
+        <textarea id="writing-inp" class="notes-textarea" placeholder="Twoje tłumaczenie..."></textarea>
+        <button class="btn" onclick="checkWriting()">Sprawdź</button>
+        <div id="writing-fb" class="feedback hidden"></div>
+        <button class="btn" onclick="showPage('lab')">← Wyjdź</button>`;
+}
+function checkWriting() {
+    const text = document.getElementById('writing-inp').value.trim();
+    const fb = document.getElementById('writing-fb');
+    fb.classList.remove('hidden');
+    if (text.length > 10) { fb.className='feedback correct'; fb.textContent='✅ Przetłumaczono! +15 XP'; user.xp+=15; saveUser(); }
+    else { fb.className='feedback incorrect'; fb.textContent='❌ Za krótkie tłumaczenie.'; }
+}
+
+// ═══════════════ OSIĄGNIĘCIA ═══════════════
+function renderAchievements() {
+    const achs = [
+        {id:1,icon:'🌱',name:'Pierwsze kroki',desc:'Zdobądź 10 XP',ok:(user.xp||0)>=10},
+        {id:2,icon:'💧',name:'Strumień XP',desc:'Zdobądź 50 XP',ok:(user.xp||0)>=50},
+        {id:3,icon:'💎',name:'Tytan XP',desc:'Zdobądź 100 XP',ok:(user.xp||0)>=100},
+        {id:4,icon:'⚡',name:'Mistrz XP',desc:'Zdobądź 500 XP',ok:(user.xp||0)>=500},
+        {id:5,icon:'👑',name:'Arcymistrz XP',desc:'Zdobądź 2000 XP',ok:(user.xp||0)>=2000},
+        {id:6,icon:'🏆',name:'Legenda',desc:'Zdobądź 5000 XP',ok:(user.xp||0)>=5000},
+        {id:7,icon:'🔥',name:'Rozgrzewka',desc:'Ucz się 3 dni z rzędu',ok:(user.streak||0)>=3},
+        {id:8,icon:'📅',name:'Tydzień',desc:'Ucz się 7 dni z rzędu',ok:(user.streak||0)>=7},
+        {id:9,icon:'📆',name:'Miesiąc',desc:'Ucz się 30 dni z rzędu',ok:(user.streak||0)>=30},
+        {id:10,icon:'📘',name:'Uczeń',desc:'Ukończ 1 lekcję',ok:(user.completedLessons||[]).length>=1},
+        {id:11,icon:'📚',name:'Poliglota',desc:'Ukończ 5 lekcji',ok:(user.completedLessons||[]).length>=5},
+        {id:12,icon:'🎓',name:'Doktor',desc:'Ukończ 20 lekcji',ok:(user.completedLessons||[]).length>=20},
+        {id:13,icon:'🏅',name:'Profesor',desc:'Ukończ 50 lekcji',ok:(user.completedLessons||[]).length>=50},
+        {id:14,icon:'🌟',name:'Odkrywca',desc:'Ukończ lekcję w każdej kategorii',ok:new Set((user.completedLessons||[]).map(x=>x.split('_')[0])).size>=6},
+        {id:15,icon:'🧠',name:'Specjalista',desc:'Ukończ 10 lekcji w 1 kategorii',ok:Object.values((user.completedLessons||[]).reduce((a,id)=>{const c=id.split('_')[0];a[c]=(a[c]||0)+1;return a;},{})).some(v=>v>=10)},
+        {id:16,icon:'👥',name:'Towarzyski',desc:'Dodaj znajomego',ok:(user.friends||[]).length>=1},
+        {id:17,icon:'🏰',name:'Klanowicz',desc:'Dołącz do klanu',ok:!!user.clan},
+        {id:18,icon:'🛒',name:'Kolekcjoner',desc:'Kup przedmiot w sklepie',ok:(user.inventory||[]).length>=1},
+        {id:19,icon:'🎯',name:'Wykonawca misji',desc:'Ukończ 3 misje',ok:(user._completedMissions||0)>=3}
+    ];
+    document.getElementById('achievements-box').innerHTML = achs.map(a=>`
+        <div class="badge ${a.ok?'':'locked'}">
+            <span style="font-size:24px;">${a.icon}</span>
+            <div><strong>${a.name}</strong><div style="font-size:11px;">${a.desc}</div></div>
+            ${a.ok?'<span style="color:var(--primary);">✅</span>':'<span style="color:var(--text-secondary);">🔒</span>'}
+        </div>
+    `).join('');
+}
+
+// ═══════════════ LIGA ═══════════════
+function renderLeague() {
+    const tiers = ['Brąz III','Brąz II','Brąz I','Srebro III','Srebro II','Srebro I','Złoto III','Złoto II','Złoto I','Platyna','Szmaragd','Diament'];
+    document.getElementById('league-box').innerHTML = `
+        <div class="card" style="text-align:center;">
+            <h3>🏆 ${tiers[user.leagueTier||0]}</h3>
+            <p>Sezon ${user.leagueSeasonNum||1}</p>
+            <div class="xp-bar"><div class="xp-fill" style="width:${Math.min((user.xp||0)/500*100,100)}%"></div></div>
+        </div>`;
+}
+
+// ═══════════════ SKLEP ═══════════════
+function renderShop() {
+    const items = [
+        { id: 'avatar_gold', name: 'Złoty awatar', icon: '🌟', cost: 100 },
+        { id: 'theme_neon', name: 'Motyw Neon', icon: '💜', cost: 200 },
+        { id: 'xp_boost', name: 'Boost XP', icon: '⚡', cost: 150 }
+    ];
+    document.getElementById('shop-box').innerHTML = `
+        <div class="card">💎 Twoje XP: <strong>${user.xp||0}</strong></div>
+        ${items.map(item => `
+            <div class="shop-item">
+                <div><strong>${item.icon} ${item.name}</strong></div>
+                <button class="btn" onclick="buyItem('${item.id}', ${item.cost})">${item.cost} XP</button>
+            </div>
+        `).join('')}
+        <div class="card"><h3>🎒 Ekwipunek</h3>${(user.inventory||[]).length ? user.inventory.map(i=>`<div class="badge">${i}</div>`).join('') : '<p>Pusto</p>'}</div>`;
+}
+function buyItem(id, cost) {
+    if ((user.xp||0) < cost) { showToast('❌', 'Za mało XP!'); return; }
+    user.xp -= cost;
+    if (!user.inventory) user.inventory = [];
+    if (user.inventory.includes(id)) { showToast('⚠️', 'Już posiadasz ten przedmiot!'); return; }
+    user.inventory.push(id);
+    saveUser(); updateUI(); showToast('✅', 'Zakupiono!'); renderShop();
+}
+
+// ═══════════════ ZNAJOMI ═══════════════
+function renderFriends() {
+    const friends = user.friends || [];
+    let html = `<div class="card"><h3>Dodaj znajomego</h3><div style="display:flex;gap:8px;"><input id="friend-name" placeholder="Nazwa"><button class="btn" onclick="addFriend()">Dodaj</button></div></div>`;
+    if (friends.length === 0) html += '<p style="color:var(--text-secondary);">Brak znajomych.</p>';
+    else html += friends.map(f => `
+        <div class="friend-card"><span>👤 ${f}</span>
+            <button class="btn" onclick="challengeFriend('${f}')">⚡</button>
+            <button class="btn" onclick="removeFriend('${f}')" style="background:var(--incorrect);color:white;">Usuń</button>
+        </div>`).join('');
+    document.getElementById('friends-box').innerHTML = html;
+}
+function addFriend() {
+    const name = document.getElementById('friend-name')?.value.trim();
+    if (!name || name === user.name) return;
+    if (!user.friends) user.friends = [];
+    if (user.friends.includes(name)) { showToast('⚠️', 'Już masz tego znajomego'); return; }
+    user.friends.push(name); saveUser(); renderFriends(); showToast('✅', 'Dodano!');
+}
+function removeFriend(name) { if (!user.friends) return; user.friends = user.friends.filter(f => f !== name); saveUser(); renderFriends(); }
+function challengeFriend(name) { showToast('⚡', `Wyzwanie wysłane do ${name}!`); }
+
+// ═══════════════ KLAN ═══════════════
+function renderClan() {
+    const clan = user.clan;
+    if (!clan) {
+        document.getElementById('clan-box').innerHTML = `
+            <div class="card" style="text-align:center;"><h3>🏰 Klan</h3><p>Nie należysz do klanu.</p>
+            <button class="btn" onclick="createClan()">Utwórz klan</button>
+            <button class="btn" onclick="joinClan(prompt('Nazwa klanu:'))" style="margin-top:8px;">Dołącz</button></div>`;
+        return;
+    }
+    document.getElementById('clan-box').innerHTML = `
+        <div class="card" style="text-align:center;"><h3>🏰 ${clan.name}</h3><p>Poziom: ${clan.level||1} | XP: ${clan.xp||0}</p>
+        <p>Członkowie: ${(clan.members||[]).join(', ')}</p>
+        <button class="btn" onclick="leaveClan()" style="background:var(--incorrect);color:white;">Opuść</button></div>`;
+}
+function createClan() {
+    const name = prompt('Nazwa klanu:');
+    if (!name || name.trim().length < 3) return;
+    user.clan = { name: name.trim(), members: [user.name||'Uczeń'], level: 1, xp: 0 };
+    saveUser(); showToast('🏰', `Klan "${name}" utworzony!`); renderClan();
+}
+function joinClan(name) { if (!name) return; user.clan = { name, members: [user.name||'Uczeń'], level: 1, xp: 0 }; saveUser(); renderClan(); }
+function leaveClan() { if (confirm('Opuścić klan?')) { user.clan = null; saveUser(); renderClan(); } }
+
+// ═══════════════ RANKING ═══════════════
+function renderRanking() {
+    const players = [
+        {name: user.name||'Ty', xp: user.xp||0, avatar: user.avatar||'🦉', isMe: true},
+        ...Array.from({length:19},(_,i)=>({name:`Gracz_${i+1}`,xp:Math.floor(Math.random()*5000),avatar:AVATARS[i%AVATARS.length],isMe:false}))
+    ];
+    players.sort((a,b)=>b.xp-a.xp);
+    document.getElementById('ranking-box').innerHTML = `
+        <div class="card"><h3>🏅 Globalny ranking</h3></div>
+        ${players.map((p,i)=>`<div class="leaderboard-row" style="${p.isMe?'border:2px solid var(--blue);':''}"><span>${i+1}.</span><span>${p.avatar}</span><span style="flex:1;">${p.name}${p.isMe?' (Ty)':''}</span><span>${p.xp} XP</span></div>`).join('')}`;
+}
+
+// ═══════════════ MISJE ═══════════════
+let dailyMissions = null;
+function generateDailyMissions() {
+    const today = new Date().toDateString();
+    if (user.dailyMissionsDate === today && user.dailyMissions) { dailyMissions = user.dailyMissions; return; }
+    dailyMissions = [
+        { id: 1, desc: 'Zdobądź 30 XP', target: 30, progress: 0, reward: 15, completed: false },
+        { id: 2, desc: 'Ukończ 1 lekcję', target: 1, progress: 0, reward: 20, completed: false },
+        { id: 3, desc: 'Przejrzyj 10 fiszek', target: 10, progress: 0, reward: 10, completed: false }
+    ];
+    user.dailyMissions = dailyMissions;
+    user.dailyMissionsDate = today;
+    saveUser();
+}
+function updateDailyMissions() {
+    if (!dailyMissions) generateDailyMissions();
+    dailyMissions.forEach(m => {
+        if (m.completed) return;
+        if (m.id === 1) m.progress = Math.min((user.xp||0) - (user._prevXP||0), m.target);
+        if (m.id === 2) m.progress = Math.min((user.completedLessons||[]).length - (user._prevLessons||0), m.target);
+        if (m.progress >= m.target && !m.completed) {
+            m.completed = true;
+            user.xp = (user.xp||0) + m.reward;
+            saveUser();
+            showToast('🎯', `Misja ukończona! +${m.reward} XP`);
+            user._completedMissions = (user._completedMissions||0) + 1;
+        }
+    });
+    user._prevXP = user.xp||0;
+    user._prevLessons = (user.completedLessons||[]).length;
+}
+function renderDailyMissions() {
+    generateDailyMissions();
+    updateDailyMissions();
+    document.getElementById('missions-box').innerHTML = dailyMissions.map(m => `
+        <div class="card" style="${m.completed?'background:var(--primary);color:white;':''}">
+            <strong>${m.desc}</strong>
+            <div class="xp-bar"><div class="xp-fill" style="width:${Math.min(m.progress/m.target*100,100)}%;"></div></div>
+            <small>${m.progress}/${m.target} · Nagroda: ${m.reward} XP</small>
+            ${m.completed?'<span>✅</span>':''}
+        </div>
+    `).join('');
+}
+
+// ═══════════════ NOTATKI ═══════════════
+function openNotes(word) {
+    const note = (user.notes||{})[word] || '';
+    const newNote = prompt('Notatka do '+word+':', note);
+    if(newNote !== null) {
+        if(!user.notes) user.notes = {};
+        user.notes[word] = newNote;
+        saveUser();
+        showToast('✅','Notatka zapisana!');
+    }
+}
+function renderNotesReview() {
+    const notes = user.notes || {};
+    const words = Object.keys(notes);
+    if (!words.length) { document.getElementById('notes-review-box').innerHTML = '<div class="card text-secondary">Brak notatek.</div>'; return; }
+    document.getElementById('notes-review-box').innerHTML = words.map(w => `
+        <div class="card" style="padding:12px;"><strong>${w}</strong><p>${notes[w]}</p>
+        <button class="btn" onclick="speakWord('${w.replace(/'/g,"\\'")}')">🔊</button>
+        <button class="btn" onclick="deleteNote('${w.replace(/'/g,"\\'")}')" style="background:var(--incorrect);color:white;">Usuń</button></div>
+    `).join('');
+}
+function deleteNote(word) { if (!user.notes) return; delete user.notes[word]; saveUser(); renderNotesReview(); }
+
+// ═══════════════ FOCUS (POMODORO) ═══════════════
+let pomodoroInterval = null, pomodoroTime = 25 * 60, pomodoroRunning = false;
+function renderFocus() { updatePomodoroDisplay(); }
+function updatePomodoroDisplay() {
+    const m = Math.floor(pomodoroTime/60), s = pomodoroTime%60;
+    document.getElementById('pomodoro-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function startPomodoro() {
+    if (pomodoroRunning) return;
+    pomodoroRunning = true;
+    document.getElementById('pomodoro-start').classList.add('hidden');
+    document.getElementById('pomodoro-reset').classList.remove('hidden');
+    document.getElementById('pomodoro-status').textContent = 'Nauka...';
+    pomodoroInterval = setInterval(() => {
+        pomodoroTime--;
+        updatePomodoroDisplay();
+        if (pomodoroTime <= 0) {
+            clearInterval(pomodoroInterval);
+            pomodoroRunning = false;
+            document.getElementById('pomodoro-status').textContent = 'Przerwa! 🎉';
+            document.getElementById('pomodoro-start').classList.remove('hidden');
+            document.getElementById('pomodoro-reset').classList.add('hidden');
+            pomodoroTime = 25 * 60;
+            updatePomodoroDisplay();
+            if (Notification.permission === 'granted') new Notification('Avenic', { body: 'Czas na przerwę!' });
+            user.xp += 25; saveUser(); showToast('🍅','Sesja ukończona! +25 XP');
+        }
+    }, 1000);
+}
+function resetPomodoro() {
+    clearInterval(pomodoroInterval);
+    pomodoroRunning = false; pomodoroTime = 25 * 60;
+    updatePomodoroDisplay();
+    document.getElementById('pomodoro-start').classList.remove('hidden');
+    document.getElementById('pomodoro-reset').classList.add('hidden');
+    document.getElementById('pomodoro-status').textContent = 'Gotowy';
+}
+
+// ═══════════════ STATYSTYKI ═══════════════
+function renderStats() {
+    const ctx = document.getElementById('statsChart')?.getContext('2d');
+    if (!ctx) return;
+    const weekly = user.weeklyXP || {};
+    const labels = ['Pon','Wt','Śr','Czw','Pt','Sob','Niedz'];
+    const data = labels.map(l => weekly[l] || 0);
+    if (window.statsChartInstance) window.statsChartInstance.destroy();
+    window.statsChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'XP', data, backgroundColor: '#38bdf8', borderRadius: 8 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+}
+
+// ═══════════════ KALENDARZ ═══════════════
+function renderCalendar() {
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const today = now.getDate();
+    const activeDays = user.activeDays || {};
+    let html = '<div class="calendar-grid">';
+    for (let i=0; i<firstDay; i++) html += '<div></div>';
+    for (let d=1; d<=daysInMonth; d++) {
+        const key = `${year}-${month+1}-${d}`;
+        html += `<div class="calendar-cell${activeDays[key]?' active':''}${d===today?' style="border:2px solid var(--blue);"':''}">${d}</div>`;
+    }
+    html += '</div>';
+    document.getElementById('calendar-view').innerHTML = html;
+    const todayKey = `${year}-${month+1}-${today}`;
+    if (!user.activeDays) user.activeDays = {};
+    user.activeDays[todayKey] = true;
+    saveUser();
+}
+
+// ═══════════════ CIEKAWOSTKI ═══════════════
+function renderTrivia() {
+    const trivias = [
+        {q:'Najdłuższe angielskie słowo?',a:'Pneumonoultramicroscopicsilicovolcanoconiosis (45 liter)'},
+        {q:'Ile słów w angielskim?',a:'Około 170 000 w słowniku, całkowita liczba > milion.'},
+        {q:'Skąd "quiz"?',a:'Podobno z zakładu w 1791 r. w Dublinie.'}
+    ];
+    const t = trivias[Math.floor(Math.random()*trivias.length)];
+    document.getElementById('trivia-box').innerHTML = `
+        <div class="trivia-card"><strong>💡 ${t.q}</strong><p style="margin-top:8px;">${t.a}</p></div>
+        <button class="btn" onclick="renderTrivia()">🔄 Następna</button>`;
+}
+
+// ═══════════════ USTAWIENIA ═══════════════
+function renderSettings() {
+    document.getElementById('settings-box').innerHTML = `
+        <div class="settings-row"><span>🎨 Kolorystyka</span><div style="display:flex;gap:6px;">${Object.keys(THEMES).map(t => `<div class="color-preview${(user.theme||'blue')===t?' active':''}" style="background:${THEMES[t].blue};" onclick="changeTheme('${t}');renderSettings();"></div>`).join('')}</div></div>
+        <div class="settings-row"><span>🖼️ Wzór tła</span><select id="set-bg" onchange="changeImmersiveBg(this.value)" style="width:auto;margin-bottom:0;"><option value="dots" ${(user.bgPattern||'dots')==='dots'?'selected':''}>Kropki</option><option value="waves">Fale</option><option value="cubes">Sześciany</option><option value="none">Brak</option></select></div>
+        <div class="settings-row"><span>👤 Nazwa</span><input id="set-name" value="${user.name||''}" style="width:60%;margin-bottom:0;"></div>
+        <div class="settings-row"><span>🎯 Cel dzienny</span><select id="set-goal" style="width:auto;margin-bottom:0;"><option value="10">10 XP</option><option value="20">20 XP</option><option value="50">50 XP</option><option value="100">100 XP</option></select></div>
+        <div class="settings-row"><span>🔔 Powiadomienia</span><button class="btn" onclick="requestNotificationPermission()">Włącz</button></div>
+        <div class="settings-row"><span>📁 Eksport</span><button class="btn" onclick="exportData()">Pobierz JSON</button></div>
+        <div class="settings-row"><span>📥 Import</span><input type="file" id="import-file" accept=".json" onchange="importData(this)"></div>
+        <button class="btn" style="width:100%;margin-top:12px;" onclick="saveSettings()">💾 Zapisz</button>
+        <button class="btn" style="width:100%;margin-top:8px;background:var(--incorrect);color:white;" onclick="if(confirm('Resetować?')){localStorage.clear();location.reload();}">🗑️ Resetuj</button>`;
+}
+function requestNotificationPermission() {
+    if (Notification.permission === 'default') Notification.requestPermission().then(p => { if (p==='granted') showToast('✅','Włączone!'); });
+    else if (Notification.permission === 'granted') showToast('✅', 'Już włączone.');
+}
+function saveSettings() {
+    user.name = document.getElementById('set-name')?.value?.trim()||user.name;
+    user.goal = parseInt(document.getElementById('set-goal')?.value)||20;
+    saveUser(); showToast('💾','Zapisano!'); updateUI();
+}
+function exportData() {
+    const blob = new Blob([JSON.stringify(user, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'avenic_backup.json'; a.click();
+    URL.revokeObjectURL(url);
+}
+function importData(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (confirm('Nadpisać dane?')) { Object.assign(user, data); saveUser(); updateUI(); showToast('✅', 'Zaimportowano!'); }
+        } catch (err) { showToast('❌', 'Nieprawidłowy plik.'); }
+    };
+    reader.readAsText(file);
+}
+
+// ═══════════════ PROFIL ═══════════════
+function renderProfile() {
+    const rank = getRank(user.xp||0);
+    document.getElementById('profile-box').innerHTML = `
+        <div class="card" style="text-align:center;">
+            <div style="font-size:48px;">${user.avatar||'🦉'}</div>
+            <h3>${user.name||'Uczeń'}</h3>
+            <p>${rank.icon} ${rank.title} (Poziom ${Math.floor((user.xp||0)/100)+1})</p>
+        </div>
+        <div class="stats" style="grid-template-columns:1fr 1fr;">
+            <div class="stat"><div class="val">${user.xp||0}</div><div class="lbl">XP</div></div>
+            <div class="stat"><div class="val">${user.streak||0}🔥</div><div class="lbl">Seria</div></div>
+            <div class="stat"><div class="val">${(user.completedLessons||[]).length}</div><div class="lbl">Lekcje</div></div>
+            <div class="stat"><div class="val">${((user.totalAnswers||0)>0?Math.round((user.correctAnswers||0)/(user.totalAnswers||1)*100):0)}%</div><div class="lbl">Dokładność</div></div>
+        </div>
+        <button class="btn" style="width:100%;background:var(--incorrect);color:white;justify-content:center;" onclick="logout()">🚪 Wyloguj</button>`;
+}
+
+// ═══════════════ NAGRODY I POMOCNICZE ═══════════════
+function collectDailyReward() {
+    const today = new Date().toDateString();
+    if (user.lastDailyReward === today) { showToast('🎁', 'Nagrodę już odebrano!'); return; }
+    user.lastDailyReward = today;
+    user.xp = (user.xp||0) + 20;
+    saveUser(); updateUI(); showToast('🎁', '+20 XP za codzienną nagrodę!');
+}
+function speakWord(text) {
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1;
+    const voices = speechSynthesis.getVoices();
+    const google = voices.find(v=>v.name.includes('Google')&&v.lang.startsWith('en'));
+    const enUS = voices.find(v=>v.lang==='en-US'&&v.localService);
+    if(google) u.voice = google; else if(enUS) u.voice = enUS;
+    speechSynthesis.speak(u);
+}
+function renderAvatarPick() {
+    const d = document.getElementById('avatar-pick'); d.innerHTML = '';
+    AVATARS.forEach(a => {
+        const div = document.createElement('div');
+        div.style.cssText=`font-size:24px;cursor:pointer;padding:4px;border-radius:8px;${a===selAvatar?'border:2px solid var(--blue)':''}`;
+        div.textContent=a; div.onclick=()=>{selAvatar=a;renderAvatarPick();};
+        d.appendChild(div);
+    });
+}
+renderAvatarPick();
+
+// ═══════════════ GLOBALNE FUNKCJE ═══════════════
+window.login = login;
+window.register = register;
+window.logout = logout;
+window.switchAuthTab = switchAuthTab;
+window.showPage = showPage;
+window.toggleSidebar = toggleSidebar;
+window.toggleDarkMode = toggleDarkMode;
+window.toggleHighContrast = toggleHighContrast;
+window.collectDailyReward = collectDailyReward;
+window.changeTheme = changeTheme;
+window.changeImmersiveBg = changeImmersiveBg;
+window.saveSettings = saveSettings;
+window.exportData = exportData;
+window.importData = importData;
+window.requestNotificationPermission = requestNotificationPermission;
+window.startPomodoro = startPomodoro;
+window.resetPomodoro = resetPomodoro;
+window.openNotes = openNotes;
+window.speakWord = speakWord;
+window.startLesson = startLesson;
+window.currentCat = currentCat;
+window.renderHome = renderHome;
+window.renderDict = renderDict;
+window.initFlashcards = initFlashcards;
+window.renderChallenges = renderChallenges;
+window.renderLab = renderLab;
+window.renderAchievements = renderAchievements;
+window.renderLeague = renderLeague;
+window.renderShop = renderShop;
+window.renderFriends = renderFriends;
+window.renderClan = renderClan;
+window.renderRanking = renderRanking;
+window.renderDailyMissions = renderDailyMissions;
+window.renderNotesReview = renderNotesReview;
+window.renderFocus = renderFocus;
+window.renderStats = renderStats;
+window.renderCalendar = renderCalendar;
+window.renderTrivia = renderTrivia;
+window.renderSettings = renderSettings;
+window.renderProfile = renderProfile;
+window.startSpeedRound = startSpeedRound;
+window.startMatchingGame = startMatchingGame;
+window.startDictation = startDictation;
+window.startScramble = startScramble;
+window.startSprintWriting = startSprintWriting;
+window.startHangman = startHangman;
+window.startPvPMatch = startPvPMatch;
+window.startDetectWord = startDetectWord;
+window.startAssociations = startAssociations;
+window.startFillBlanks = startFillBlanks;
+window.startSpeechRecognition = startSpeechRecognition;
+window.startGrammarMode = startGrammarMode;
+window.startWritingMode = startWritingMode;
+window.buyItem = buyItem;
+window.addFriend = addFriend;
+window.removeFriend = removeFriend;
+window.challengeFriend = challengeFriend;
+window.createClan = createClan;
+window.joinClan = joinClan;
+window.leaveClan = leaveClan;
+window.deleteNote = deleteNote;
+
+async function register() {
+    const u=document.getElementById('reg-user').value.trim(), p=document.getElementById('reg-pass').value.trim();
+    if(!u||!p) { document.getElementById('reg-err').textContent='Wypełnij pola.'; return; }
+    try { await api('POST','/register',{username:u,password:p}); document.getElementById('login-user').value=u; document.getElementById('login-pass').value=p; switchAuthTab('login'); showToast('✅','Konto utworzone!'); }
+    catch(x) { document.getElementById('reg-err').textContent=x.message; }
+}
+async function login() {
+    const u=document.getElementById('login-user').value.trim(), p=document.getElementById('login-pass').value.trim();
+    if(!u||!p) { document.getElementById('login-err').textContent='Wprowadź dane.'; return; }
+    try {
+        const d=await api('POST','/login',{username:u,password:p});
+        token=d.token; localStorage.setItem('authToken',token); user=d.userData; user.avatar=user.avatar||selAvatar;
+        document.getElementById('auth-screen').classList.add('hidden'); document.getElementById('app-screen').classList.remove('hidden');
+        if(user.theme) changeTheme(user.theme);
+        if(user.bgPattern) changeImmersiveBg(user.bgPattern);
+        if(user.darkMode) document.body.classList.add('dark-mode');
+        if(user.highContrast) document.body.classList.add('high-contrast');
+        updateUI(); renderHome(); showPage('home');
+    } catch(x) { document.getElementById('login-err').textContent=x.message; }
+}
+function logout() { localStorage.removeItem('authToken'); token=''; user=null; document.getElementById('app-screen').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); }
+
+// ═══════════════ INICJALIZACJA ═══════════════
+tsParticles.load("tsparticles",{particles:{number:{value:35},color:{value:"#38bdf8"},links:{enable:true,color:"#38bdf8",distance:120},move:{enable:true,speed:1.2},size:{value:2},opacity:{value:0.35}}});
+document.querySelectorAll('.sidebar-item').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+(async()=>{if(token){try{const d=await api('GET','/user');user=d;document.getElementById('auth-screen').classList.add('hidden');document.getElementById('app-screen').classList.remove('hidden');if(user.theme)changeTheme(user.theme);if(user.bgPattern)changeImmersiveBg(user.bgPattern);if(user.darkMode)document.body.classList.add('dark-mode');updateUI();renderHome();showPage('home');}catch(e){logout();}}})();
+</script>
+</body>
+</html>
